@@ -24,7 +24,8 @@
       {
         "provider": "github",
         "owner": "BrunoTizer",
-        "repo": "falx-painel"
+        "repo": "falx-painel",
+        "releaseType": "release"
       }
     ],
     "files": [
