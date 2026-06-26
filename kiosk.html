@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="pt-br">
+<head>
+<meta charset="utf-8" />
+<style>
+  :root {
+    --primary: rgb(43, 189, 199);
+    --rail-top: rgb(22, 122, 131);
+    --rail-bot: rgb(11, 64, 69);
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100vh; width: 100vw; background: #0b1220; overflow: hidden; font-family: "Segoe UI", system-ui, sans-serif; }
+
+  .rail {
+    position: fixed; left: 0; top: 0; bottom: 0; width: 86px;
+    background: linear-gradient(180deg, var(--rail-top), var(--rail-bot));
+    display: flex; flex-direction: column; align-items: center;
+    padding: 14px 0; gap: 10px; z-index: 10;
+    box-shadow: 2px 0 14px rgba(0,0,0,.28);
+  }
+  .marca { width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; margin-bottom: 6px; }
+  .marca img { width: 36px; height: 36px; }
+
+  .abas { flex: 1; width: 100%; display: flex; flex-direction: column; align-items: center; gap: 10px; overflow-y: auto; overflow-x: hidden; padding: 4px 0; }
+  .abas::-webkit-scrollbar { width: 0; }
+
+  .aba {
+    position: relative; width: 56px; height: 56px; border-radius: 16px;
+    background: rgba(255,255,255,.10); border: 1px solid rgba(255,255,255,.14);
+    display: flex; align-items: center; justify-content: center; cursor: pointer;
+    transition: all .15s ease; color: #fff; flex: 0 0 auto;
+  }
+  .aba:hover { background: rgba(255,255,255,.20); transform: translateY(-1px); }
+  .aba img { width: 28px; height: 28px; border-radius: 6px; }
+  .aba .letra { font-size: 20px; font-weight: 700; }
+  .aba.ativa { background: #fff; border-color: #fff; box-shadow: 0 6px 16px rgba(0,0,0,.25); }
+  .aba.ativa .letra { color: var(--rail-bot); }
+  .aba .barra { position: absolute; left: -14px; top: 50%; transform: translateY(-50%); width: 4px; height: 0; border-radius: 4px; background: #fff; transition: height .18s ease; }
+  .aba.ativa .barra { height: 28px; }
+  .aba .pino {
+    position: absolute; top: -4px; right: -4px; width: 18px; height: 18px; border-radius: 50%;
+    background: var(--primary); display: none; align-items: center; justify-content: center;
+    border: 2px solid var(--rail-bot);
+  }
+  .aba.fixada .pino { display: flex; }
+
+  .controles { width: 100%; display: flex; flex-direction: column; align-items: center; gap: 10px; padding-top: 8px; border-top: 1px solid rgba(255,255,255,.14); }
+  .cbtn {
+    width: 50px; height: 50px; border-radius: 14px; border: none; cursor: pointer;
+    background: rgba(255,255,255,.12); color: #fff; display: flex; align-items: center; justify-content: center;
+    transition: all .15s ease;
+  }
+  .cbtn:hover { background: rgba(255,255,255,.22); }
+  .cbtn.play { background: var(--primary); }
+  .cbtn.play:hover { background: rgb(31,150,159); }
+</style>
+</head>
+<body>
+  <div class="rail">
+    <div class="marca"><img src="logo-white.svg" alt="FALX" /></div>
+    <div class="abas" id="abas"></div>
+    <div class="controles">
+      <button class="cbtn" id="btnRodizio" title="Pausar rodizio" onclick="alternarRodizio()"></button>
+      <button class="cbtn" id="btnConfig" title="Configuracoes / adicionar telas" onclick="abrirConfig()">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      </button>
+    </div>
+  </div>
+
+<script>
+  const { ipcRenderer } = require("electron");
+  let telas = [];
+  let estado = { atual: 0, fixado: null, rodando: true };
+
+  const ICONE_PAUSE = '<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>';
+  const ICONE_PLAY = '<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>';
+
+  function letra(nome) { return (nome || "?").trim().charAt(0).toUpperCase(); }
+
+  function render() {
+    const cont = document.getElementById("abas");
+    cont.innerHTML = "";
+    telas.forEach((t, i) => {
+      const aba = document.createElement("div");
+      aba.className = "aba" + (i === estado.atual ? " ativa" : "") + (estado.fixado === i ? " fixada" : "");
+      aba.title = t.nome || "";
+      aba.onclick = () => ipcRenderer.send("fixar-tela", i);
+
+      const barra = document.createElement("div");
+      barra.className = "barra";
+      aba.appendChild(barra);
+
+      const fav = t.favicon || (t.host ? ("https://www.google.com/s2/favicons?sz=64&domain=" + t.host) : "");
+      if (fav) {
+        const img = document.createElement("img");
+        img.src = fav;
+        img.onerror = function () {
+          img.remove();
+          const l = document.createElement("span");
+          l.className = "letra";
+          l.textContent = letra(t.nome);
+          aba.appendChild(l);
+        };
+        aba.appendChild(img);
+      } else {
+        const l = document.createElement("span");
+        l.className = "letra";
+        l.textContent = letra(t.nome);
+        aba.appendChild(l);
+      }
+
+      const pino = document.createElement("div");
+      pino.className = "pino";
+      pino.innerHTML = '<svg width="9" height="9" viewBox="0 0 24 24" fill="#0b4045"><path d="M12 2a5 5 0 0 0-5 5v3H6a1 1 0 0 0-1 1v9a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-9a1 1 0 0 0-1-1h-1V7a5 5 0 0 0-5-5zm-3 8V7a3 3 0 0 1 6 0v3z"/></svg>';
+      aba.appendChild(pino);
+
+      cont.appendChild(aba);
+    });
+    atualizarRodizio();
+  }
+
+  function atualizarRodizio() {
+    const b = document.getElementById("btnRodizio");
+    if (estado.rodando) { b.classList.remove("play"); b.innerHTML = ICONE_PAUSE; b.title = "Pausar rodizio"; }
+    else { b.classList.add("play"); b.innerHTML = ICONE_PLAY; b.title = "Voltar a rodar"; }
+  }
+
+  function alternarRodizio() { ipcRenderer.send("alternar-rodizio"); }
+  function abrirConfig() { ipcRenderer.send("abrir-config"); }
+
+  ipcRenderer.on("telas", (e, lista) => { telas = lista || []; render(); });
+  ipcRenderer.on("estado", (e, st) => { estado = st; render(); });
+</script>
+</body>
+</html>

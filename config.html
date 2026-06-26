@@ -1,0 +1,320 @@
+<!doctype html>
+<html lang="pt-br">
+<head>
+<meta charset="utf-8" />
+<style>
+  :root {
+    --primary: rgb(43, 189, 199);
+    --primary-dark: rgb(24, 132, 141);
+    --primary-deep: rgb(15, 92, 99);
+    --ink: #16212b;
+    --muted: #6b7785;
+    --line: #e8ecef;
+    --fill: #f3f6f7;
+    --bg: #ffffff;
+    --erro: #ef4444;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; height: 100%; width: 100%;
+    background: var(--bg); color: var(--ink);
+    font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  .shell { display: flex; height: 100vh; }
+
+  .brand {
+    flex: 0 0 34%; max-width: 460px; position: relative; overflow: hidden;
+    background: linear-gradient(155deg, var(--primary) 0%, var(--primary-dark) 55%, var(--primary-deep) 100%);
+    color: #fff; padding: 52px 44px; display: flex; flex-direction: column;
+  }
+  .brand::after {
+    content: ""; position: absolute; right: -160px; bottom: -200px;
+    width: 520px; height: 520px; border-radius: 50%;
+    background: radial-gradient(circle, rgba(255,255,255,.16), transparent 62%);
+  }
+  .brand .logo { height: 30px; align-self: flex-start; }
+  .brand .hero { margin-top: auto; }
+  .brand .eyebrow { font-size: 12px; letter-spacing: 2.5px; text-transform: uppercase; color: rgba(255,255,255,.7); margin: 0 0 14px; }
+  .brand h1 { font-size: 36px; line-height: 1.08; font-weight: 700; letter-spacing: -.6px; margin: 0 0 16px; }
+  .brand .lead { font-size: 15px; line-height: 1.6; color: rgba(255,255,255,.82); margin: 0; max-width: 300px; }
+
+  .content { flex: 1; display: flex; flex-direction: column; min-width: 0; background: var(--bg); }
+
+  /* LOCK */
+  #telaSenha { flex: 1; display: none; align-items: center; justify-content: center; padding: 40px; }
+  #telaSenha.ativa { display: flex; }
+  .lockbox { width: 100%; max-width: 360px; animation: surge .4s cubic-bezier(.4,0,.2,1); }
+  @keyframes surge { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+  @media (prefers-reduced-motion: reduce) { .lockbox { animation: none; } }
+  .cad { width: 52px; height: 52px; border-radius: 16px; margin-bottom: 22px; background: rgba(43,189,199,.12); display: flex; align-items: center; justify-content: center; }
+  .lockbox h2 { font-size: 24px; font-weight: 700; margin: 0 0 6px; letter-spacing: -.3px; }
+  .lockbox p { font-size: 14px; color: var(--muted); margin: 0 0 22px; }
+
+  /* SETTINGS */
+  #telaApp { flex: 1; display: none; flex-direction: column; min-height: 0; }
+  #telaApp.ativa { display: flex; }
+  .topo { padding: 30px 52px 4px; }
+  .topo h2 { font-size: 23px; font-weight: 700; margin: 0 0 4px; letter-spacing: -.3px; }
+  .topo p { font-size: 14px; color: var(--muted); margin: 0; }
+  .corpo { flex: 1; overflow: auto; padding: 14px 52px 24px; }
+  .form { max-width: 820px; }
+
+  .grupo { padding: 18px 0; border-top: 1px solid var(--line); }
+  .grupo:first-child { border-top: none; padding-top: 6px; }
+  .grupo h3 { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .9px; color: var(--primary-dark); margin: 0 0 2px; }
+  .grupo .ajuda { font-size: 12.5px; color: var(--muted); margin: 0 0 14px; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; column-gap: 32px; }
+  .grid2 .grupo { border-top: none; padding-top: 6px; }
+  @media (max-width: 1040px) { .grid2 { grid-template-columns: 1fr; } .grid2 .grupo + .grupo { border-top: 1px solid var(--line); } }
+
+  label { display: block; font-size: 13px; color: var(--muted); margin: 11px 0 5px; font-weight: 500; }
+  label.top0 { margin-top: 0; }
+  input[type=text], input[type=password], input[type=number] {
+    width: 100%; padding: 11px 14px; border-radius: 12px;
+    border: 1px solid transparent; background: var(--fill); color: var(--ink); font-size: 15px;
+    transition: background .15s ease, border-color .15s ease, box-shadow .15s ease;
+  }
+  input::placeholder { color: #aab2bb; }
+  input:focus { outline: none; background: #fff; border-color: var(--primary); box-shadow: 0 0 0 4px rgba(43,189,199,.14); }
+  .dupla { display: flex; gap: 16px; }
+  .dupla > div { flex: 1; }
+
+  /* TELAS LIST */
+  .tela-item { background: var(--fill); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; margin-bottom: 12px; }
+  .linha-url { display: flex; gap: 10px; align-items: center; }
+  .linha-url input { background: #fff; }
+  .rm { flex: 0 0 auto; width: 40px; height: 40px; border-radius: 10px; border: 1px solid #f1d4d4; background: #fff; color: var(--erro); font-size: 20px; cursor: pointer; line-height: 1; padding: 0; }
+  .rm:hover { background: #fef2f2; }
+  .opcoes { display: flex; flex-wrap: wrap; align-items: center; gap: 18px; margin-top: 12px; }
+  .zr { display: flex; align-items: center; gap: 10px; }
+  .zr .lbl { font-size: 13px; color: var(--muted); font-weight: 500; }
+  .stepper { display: inline-flex; align-items: center; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; background: #fff; }
+  .stepper button { width: 32px; height: 32px; padding: 0; border: none; border-radius: 0; background: transparent; color: var(--ink); font-size: 18px; font-weight: 700; cursor: pointer; }
+  .stepper button:hover { background: var(--fill); }
+  .stepper .val { min-width: 54px; text-align: center; font-size: 14px; font-weight: 600; }
+  .check { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; color: var(--ink); margin: 0; cursor: pointer; user-select: none; }
+  .check input { width: 16px; height: 16px; accent-color: var(--primary); cursor: pointer; }
+  .addbtn { margin-top: 4px; background: rgba(43,189,199,.10); color: var(--primary-dark); border: 1px dashed var(--primary); border-radius: 12px; padding: 11px 16px; font-size: 14px; font-weight: 600; cursor: pointer; width: 100%; }
+  .addbtn:hover { background: rgba(43,189,199,.16); }
+
+  /* ACTION BAR */
+  .barra { flex: 0 0 auto; display: flex; align-items: center; gap: 12px; padding: 16px 52px; background: var(--bg); border-top: 1px solid var(--line); }
+  button.acao { border: none; border-radius: 12px; font-size: 15px; font-weight: 600; cursor: pointer; padding: 13px 26px; transition: all .15s ease; }
+  .primario { background: var(--primary); color: #fff; box-shadow: 0 6px 16px rgba(43,189,199,.28); }
+  .primario:hover { background: var(--primary-dark); }
+  .ghost { background: transparent; color: var(--ink); }
+  .ghost:hover { background: var(--fill); }
+  .ghost-erro { background: transparent; color: var(--erro); }
+  .ghost-erro:hover { background: #fef2f2; }
+  .esq { margin-right: auto; }
+  .full { width: 100%; }
+
+  @media (max-width: 820px) {
+    .shell { flex-direction: column; }
+    .brand { flex: 0 0 auto; max-width: none; padding: 26px; }
+    .brand .hero { margin-top: 16px; }
+    .brand h1 { font-size: 26px; }
+    .topo, .corpo, .barra { padding-left: 26px; padding-right: 26px; }
+  }
+</style>
+</head>
+<body>
+<div class="shell">
+
+  <aside class="brand">
+    <img class="logo" src="logo-white.svg" alt="FALX Connect" />
+    <div class="hero">
+      <p class="eyebrow">FALX Painel</p>
+      <h1>Seu mural de monitoramento.</h1>
+      <p class="lead">Adicione telas, defina o zoom de cada uma e quais recarregam. Login automático em Cobli e VS Connect.</p>
+    </div>
+  </aside>
+
+  <div class="content">
+
+    <!-- LOCK -->
+    <div id="telaSenha">
+      <div class="lockbox">
+        <div class="cad">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="rgb(24,132,141)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+        </div>
+        <h2>Acesso restrito</h2>
+        <p>Digite a senha do quiosque para abrir as configurações.</p>
+        <input id="senha" type="password" autofocus placeholder="Senha" />
+        <div id="erroSenha" style="color:var(--erro);font-size:13px;height:18px;margin-top:8px"></div>
+        <button class="acao primario full" style="margin-top:14px" onclick="validar()">Entrar</button>
+      </div>
+    </div>
+
+    <!-- SETTINGS -->
+    <div id="telaApp">
+      <div class="topo">
+        <h2>Configurações</h2>
+        <p>Telas do rodízio, credenciais de login automático e ajustes do quiosque.</p>
+      </div>
+
+      <div class="corpo">
+        <div class="form">
+
+          <div class="grupo">
+            <h3>Telas</h3>
+            <p class="ajuda">Links que aparecem no rodízio. Defina zoom, atualização e modo apresentação por tela.</p>
+            <div id="listaTelas"></div>
+            <button type="button" class="addbtn" onclick="addTela()">+ Adicionar tela</button>
+          </div>
+
+          <div class="grid2">
+            <div class="grupo">
+              <h3>Cobli</h3>
+              <p class="ajuda">Login automático do painel.</p>
+              <label class="top0">E-mail</label>
+              <input id="cobliUser" type="text" placeholder="nome@empresa.com" />
+              <label>Senha</label>
+              <input id="cobliPass" type="password" placeholder="Senha do Cobli" />
+            </div>
+            <div class="grupo">
+              <h3>VS Connect (Viman)</h3>
+              <p class="ajuda">Login e confirmação de sessão.</p>
+              <label class="top0">Usuário</label>
+              <input id="vsUser" type="text" placeholder="usuário" />
+              <label>Senha</label>
+              <input id="vsPass" type="password" placeholder="Senha do VS" />
+            </div>
+          </div>
+
+          <div class="grupo">
+            <h3>Geral</h3>
+            <p class="ajuda">Tempo de troca e senha de saída.</p>
+            <div class="dupla">
+              <div>
+                <label class="top0">Troca de tela (segundos)</label>
+                <input id="intervalo" type="number" min="3" />
+              </div>
+              <div>
+                <label class="top0">Senha para sair</label>
+                <input id="exitPass" type="text" />
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <div class="barra">
+        <button class="acao ghost-erro esq" onclick="sair()">Sair do quiosque</button>
+        <button class="acao ghost" onclick="cancelar()">Cancelar</button>
+        <button class="acao primario" onclick="salvar()">Salvar</button>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+  const { ipcRenderer } = require("electron");
+  let cfg = null;
+  let telasEdit = [];
+
+  function acharLogin(parte) {
+    return (cfg.logins || []).find(function (l) { return (l.match || "").indexOf(parte) !== -1; }) || {};
+  }
+
+  function irPara(tela) {
+    document.getElementById("telaSenha").classList.toggle("ativa", tela === "senha");
+    document.getElementById("telaApp").classList.toggle("ativa", tela === "app");
+    if (tela === "app") preencher();
+    if (tela === "senha") setTimeout(function () { document.getElementById("senha").focus(); }, 50);
+  }
+
+  function preencher() {
+    telasEdit = JSON.parse(JSON.stringify(cfg.telas || [])).map(function (t) {
+      return { url: t.url || "", zoom: t.zoom || 1, recarregarAoExibir: !!t.recarregarAoExibir, apresentar: !!t.apresentar };
+    });
+    renderTelas();
+
+    const cobli = acharLogin("cobli");
+    const vs = acharLogin("vsconnect");
+    document.getElementById("cobliUser").value = cobli.username || "";
+    document.getElementById("cobliPass").value = cobli.password || "";
+    document.getElementById("vsUser").value = vs.username || "";
+    document.getElementById("vsPass").value = vs.password || "";
+    document.getElementById("intervalo").value = cfg.intervalSeconds || 30;
+    document.getElementById("exitPass").value = cfg.exitPassword || "";
+  }
+
+  function renderTelas() {
+    const cont = document.getElementById("listaTelas");
+    cont.innerHTML = "";
+    telasEdit.forEach(function (t, i) {
+      const div = document.createElement("div");
+      div.className = "tela-item";
+      div.innerHTML =
+        '<div class="linha-url">' +
+          '<input type="text" placeholder="https://..." value="' + (t.url || "").replace(/"/g, "&quot;") + '" oninput="setUrl(' + i + ',this.value)">' +
+          '<button class="rm" title="Remover" onclick="removerTela(' + i + ')">&times;</button>' +
+        '</div>' +
+        '<div class="opcoes">' +
+          '<div class="zr"><span class="lbl">Zoom</span>' +
+            '<div class="stepper">' +
+              '<button type="button" onclick="zoomTela(' + i + ',-10)">&minus;</button>' +
+              '<span class="val" id="z' + i + '">' + Math.round((t.zoom || 1) * 100) + '%</span>' +
+              '<button type="button" onclick="zoomTela(' + i + ',10)">+</button>' +
+            '</div>' +
+          '</div>' +
+          '<label class="check"><input type="checkbox" ' + (t.recarregarAoExibir ? "checked" : "") + ' onchange="setReload(' + i + ',this.checked)"> Atualizar ao exibir</label>' +
+          '<label class="check"><input type="checkbox" ' + (t.apresentar ? "checked" : "") + ' onchange="setApresentar(' + i + ',this.checked)"> Apresentação (Looker)</label>' +
+        '</div>';
+      cont.appendChild(div);
+    });
+  }
+
+  function setUrl(i, v) { telasEdit[i].url = v.trim(); }
+  function setReload(i, v) { telasEdit[i].recarregarAoExibir = v; }
+  function setApresentar(i, v) { telasEdit[i].apresentar = v; }
+  function zoomTela(i, delta) {
+    const atual = Math.round((telasEdit[i].zoom || 1) * 100);
+    const novo = Math.min(300, Math.max(30, atual + delta));
+    telasEdit[i].zoom = novo / 100;
+    document.getElementById("z" + i).textContent = novo + "%";
+  }
+  function addTela() {
+    telasEdit.push({ url: "", zoom: 1, recarregarAoExibir: false, apresentar: false });
+    renderTelas();
+  }
+  function removerTela(i) { telasEdit.splice(i, 1); renderTelas(); }
+
+  function validar() {
+    const v = document.getElementById("senha").value;
+    if (v === cfg.exitPassword) irPara("app");
+    else document.getElementById("erroSenha").textContent = "Senha incorreta";
+  }
+
+  function salvar() {
+    cfg.telas = telasEdit.filter(function (t) { return (t.url || "").trim(); });
+    acharLogin("cobli").username = document.getElementById("cobliUser").value.trim();
+    acharLogin("cobli").password = document.getElementById("cobliPass").value;
+    acharLogin("vsconnect").username = document.getElementById("vsUser").value.trim();
+    acharLogin("vsconnect").password = document.getElementById("vsPass").value;
+    cfg.intervalSeconds = Math.max(3, parseInt(document.getElementById("intervalo").value, 10) || 30);
+    const ep = document.getElementById("exitPass").value.trim();
+    if (ep) cfg.exitPassword = ep;
+    ipcRenderer.send("salvar-config", cfg);
+  }
+
+  function sair() { ipcRenderer.send("sair-app"); }
+  function cancelar() { ipcRenderer.send("fechar-painel"); }
+
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape") cancelar();
+    if (e.key === "Enter" && document.getElementById("telaSenha").classList.contains("ativa")) validar();
+  });
+
+  ipcRenderer.on("cfg", function (ev, dados) {
+    cfg = dados.cfg;
+    irPara(dados.pularSenha ? "app" : "senha");
+  });
+  ipcRenderer.send("pedir-cfg");
+</script>
+</body>
+</html>

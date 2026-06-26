@@ -1,0 +1,32 @@
+{
+  "intervalSeconds": 30,
+  "exitPassword": "lam@123",
+  "telas": [
+    { "url": "https://painel.cobli.co/monitoring", "zoom": 1.0, "recarregarAoExibir": false },
+    { "url": "https://www.vsconnect.app/lg/lgc001", "zoom": 1.0, "recarregarAoExibir": false }
+  ],
+  "logins": [
+    {
+      "match": "cobli.co",
+      "loginMatch": "/login",
+      "homeMatch": "/monitoring",
+      "username": "",
+      "password": "",
+      "usuarioSelector": "#email",
+      "senhaSelector": "#password",
+      "botaoSelector": "button[type=submit]"
+    },
+    {
+      "match": "vsconnect.app",
+      "loginMatch": "I_Login.aspx",
+      "homeMatch": "/lg/lgc",
+      "username": "",
+      "password": "",
+      "usuarioSelector": "#txtUsuario",
+      "senhaSelector": "#txtSenha",
+      "botaoSelector": "#btnEntrar",
+      "confirmarSessaoSelector": "#vspPadrao_btnSim",
+      "textoConfirmacao": "existe usu"
+    }
+  ]
+}

@@ -1,0 +1,52 @@
+{
+  "name": "falx-painel",
+  "version": "1.0.0",
+  "description": "FALX Painel: painel em tela cheia que alterna entre Cobli e VS Connect, com login automático.",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win"
+  },
+  "dependencies": {
+    "electron-updater": "^6.8.9"
+  },
+  "devDependencies": {
+    "electron": "^31.7.0",
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "com.falx.painel",
+    "productName": "FALX Painel",
+    "directories": {
+      "output": "dist"
+    },
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "BrunoTizer",
+        "repo": "falx-painel"
+      }
+    ],
+    "files": [
+      "main.js",
+      "config.html",
+      "kiosk.html",
+      "logo.svg",
+      "logo-white.svg",
+      "config.default.json"
+    ],
+    "win": {
+      "target": "nsis",
+      "icon": "icon.ico"
+    },
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": false,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "FALX Painel",
+      "artifactName": "FALX-Painel-Setup-${version}.${ext}"
+    }
+  }
+}
